@@ -31,6 +31,30 @@ pnpm build       # 按相对路径打包到 dist/，放在任意路径下都能�
 pnpm build:npm   # 按相对路径打包到 www/，npm 包用的就是它
 ```
 
+### 可选：手机手柄（本机单人 / 双人）
+
+默认关闭。启用时用 Bash 在项目根目录执行以下命令（Node.js 24、pnpm 11.6.0）。SDK 单独取自 Controller+ 的公开仓库，不运行它的安装脚本。只把浏览器主机模块和许可证放到 Vite 的静态目录，别提交该目录。
+
+```bash
+pnpm install --frozen-lockfile
+git clone --depth 1 --branch v0.40.0 https://github.com/controller-plus/sdk.git ../controller-plus-sdk
+revision=e0f534255a4457a3ae4babc0a3939e61003eb775
+test "$(git -C ../controller-plus-sdk rev-parse HEAD)" = "$revision" || exit 1
+mkdir -p public/controller-plus
+git -C ../controller-plus-sdk archive "$revision" LICENSE.md \
+  src/{client,connection-info,controls,feedback-cues,feedback,instruments}.mjs \
+  src/{motion-compatibility,output,peer,player-connection,players,protocol}.mjs \
+  src/{relay-host,relays,remote-aim,remote-center,remote-hand,remote}.mjs \
+  src/{surface-patches,surface,timing,wire}.mjs | tar -x -C public/controller-plus
+VITE_PHONE_CONTROLS=1 pnpm dev
+```
+
+打开 `http://localhost:5173/battle-city/`，在画面下方选 P1 黄或 P2 绿的 PAIR PHONE，确认 CONNECT 后用手机浏览器扫码，或在 controller.plus 输入短码。无需注册或安装应用。每个位置单独配对，键盘仍可用。两部手机都能选模式、选关，单人开局后 P2 待机。横屏使用 Gamepad 的 Auto 布局，方向键控制移动，按住 FIRE 连射，PAUSE 暂停，RESUME 继续。暂停菜单可重开、选关或回标题，失败后 RESTART 回到选关。
+
+- 中途可点同一位置查看连接或断开。意外掉线释放该手机的按键，原手机在保留期内重连可继续。游戏不会自动暂停，闲置托管仍遵循 Options 设置。主动断开、离开本机模式或关闭页面会结束对应房间。
+- 确认后才从游戏同源加载上面列出的模块（入口 `src/relay-host.mjs`）。代码具备页面权限，请核对版本。仅使用 `https://controller.plus` 建房，关闭直连和 SDK 的实体手柄监听。第三方中继能看到 IP、来源、游戏标识、本机席位、按键和手柄界面，游戏不上传战场、分数、存档或账号信息。邀请码等同于该位置的控制权，不要公开或记录。
+- 启用版用 `VITE_PHONE_CONTROLS=1 pnpm build`。SDK 单独适用 All Blue LLC 的 Controller+ SDK Integration License 0.1，分发时须保留其 `LICENSE.md` 和版权声明。要完全关闭，移走 `public/controller-plus/`，不设该变量，重新启动或构建。
+
 ### 开发进度
 
 **Milestone 0.4.0（2026-09-28）**

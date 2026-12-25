@@ -1,7 +1,9 @@
 import { useLayoutEffect } from 'react'
 import type { RawStageConfig } from '../engine/types'
+import { phonesEnabled } from '../input/phone'
 import Lobby from '../lan/Lobby'
 import GameCanvas from './GameCanvas'
+import PhoneControls from './PhoneControls'
 import { GALLERY_TABS, replace, stagePath, useRoute, type Route } from './router'
 import ChooseStage from './screens/ChooseStage'
 import Editor from './screens/Editor'
@@ -13,7 +15,18 @@ import Title from './screens/Title'
 import { allStages, useUIStore, type GameResult } from './store'
 
 export default function App() {
-  return <CurrentScreen />
+  const route = useRoute()
+  const local =
+    route.screen === 'title' ||
+    route.screen === 'choose' ||
+    route.screen === 'battle' ||
+    route.screen === 'gameover'
+  return (
+    <>
+      <CurrentScreen route={route} />
+      {phonesEnabled && local && <PhoneControls route={route} />}
+    </>
+  )
 }
 
 /** 参数缺失或无效时要跳转到的规范路径 */
@@ -50,8 +63,7 @@ function redirectOf(
   }
 }
 
-function CurrentScreen() {
-  const route = useRoute()
+function CurrentScreen({ route }: { route: Route }) {
   const customStages = useUIStore((s) => s.customStages)
   const lastGame = useUIStore((s) => s.lastGame)
   const redirect = redirectOf(route, allStages(customStages), lastGame)
