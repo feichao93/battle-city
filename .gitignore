@@ -6,5 +6,6 @@ node_modules/
 .vscode
 .DS_Store
 staging/
+/public/controller-plus/
 www/
 .mcp.json

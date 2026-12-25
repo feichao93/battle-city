@@ -1,0 +1,64 @@
+.phone-bar {
+  display: flex;
+  width: 512px;
+  max-width: 100%;
+  background: #000;
+  border-top: 2px solid #757575;
+}
+.phone-bar > div {
+  flex: 1;
+  min-width: 0;
+}
+.phone-bar button,
+.phone-bar dialog {
+  background: #000;
+  color: white;
+  font: bold 16px/1.4 monospace;
+  text-align: center;
+}
+.phone-bar button {
+  appearance: none;
+  border-radius: 0;
+  height: auto;
+  cursor: pointer;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border: 2px solid #999;
+  margin: 4px;
+}
+.phone-bar > div > button {
+  width: calc(100% - 8px);
+  border-color: transparent;
+}
+.phone-bar button:hover,
+.phone-bar button:focus-visible {
+  background: #865b69;
+}
+.phone-bar button:active {
+  background: #e91e63;
+}
+.phone-bar dialog {
+  width: min(430px, 94vw);
+  border: 2px solid white;
+  padding: 20px;
+}
+.phone-bar dialog::backdrop {
+  background: #000a;
+}
+.phone-bar p {
+  margin: 12px 0;
+}
+.phone-bar img {
+  display: block;
+  margin: 0 auto;
+  width: 240px;
+  height: 240px;
+  padding: 12px;
+  background: white;
+}
+.phone-bar b {
+  letter-spacing: 2px;
+}
+.phone-bar a {
+  color: #9ed046;
+}

@@ -7,6 +7,8 @@ import Game from '../engine/Game'
 import GameSession, { type PlayerConfig } from '../engine/GameSession'
 import type { StatisticsView } from '../engine/StatisticsAnimation'
 import InputManager from '../input/InputManager'
+import LocalInput from '../input/LocalInput'
+import { phones, phonesEnabled } from '../input/phone'
 import Renderer from '../render/Renderer'
 import { sharedAtlas } from '../render/SpriteAtlas'
 import BattleOverlay, { type BattleView } from './BattleOverlay'
@@ -108,7 +110,7 @@ function Battle(props: {
     const container = containerRef.current
     if (container == null) return
 
-    const { customStages, bindings, autopilot } = useUIStore.getState()
+    const { customStages, autopilot } = useUIStore.getState()
     const stages = allStages(customStages)
 
     let app: Application | null = null
@@ -168,11 +170,13 @@ function Battle(props: {
       const activeRenderer = new Renderer(app, sharedAtlas())
       renderer = activeRenderer
 
+      const local = phonesEnabled ? new LocalInput(controls) : null
+      const [p1, p2] = local?.controls ?? controls
       const players: PlayerConfig[] = [
-        { control: bindings.p1, color: 'yellow', spawnPos: PLAYER_SPAWN_POS.player1 },
+        { control: p1, color: 'yellow', spawnPos: PLAYER_SPAWN_POS.player1 },
       ]
       if (multi) {
-        players.push({ control: bindings.p2, color: 'green', spawnPos: PLAYER_SPAWN_POS.player2 })
+        players.push({ control: p2, color: 'green', spawnPos: PLAYER_SPAWN_POS.player2 })
       }
       const session = new GameSession(
         stages,
@@ -188,7 +192,7 @@ function Battle(props: {
       let ended = false
       let currentStageName = startStageName
 
-      game = new Game(session, new InputManager(players.map((p) => p.control)), (s) => {
+      game = new Game(session, local ?? new InputManager(controls), (s) => {
         const scene = s.scene
         if (scene != null) {
           if (scene !== mountedScene) {
@@ -236,13 +240,23 @@ function Battle(props: {
           replace(`/gameover${playersSearch(multi)}`)
         }
       })
+      const updatePhones = (paused: boolean) => {
+        if (local) {
+          phones.forEach((phone, i) => {
+            if (i >= players.length) phone.context('standby')
+            else phone.context(paused ? 'paused' : 'play', local, () => togglePauseRef.current?.())
+          })
+        }
+      }
       game.start()
+      updatePhones(false)
 
       // ESC 和暂停菜单的 resume 共用
       togglePauseRef.current = () => {
         if (game == null || ended) return
         const next = !game.isPaused()
         game.setPaused(next)
+        updatePhones(next)
         setPaused(next)
         audio.play('pause')
       }
@@ -260,6 +274,7 @@ function Battle(props: {
 
     return () => {
       cancelled = true
+      if (phonesEnabled) for (const phone of phones) phone.context('loading')
       stopAwaitingKey?.()
       if (onEsc != null) {
         document.removeEventListener('keydown', onEsc)

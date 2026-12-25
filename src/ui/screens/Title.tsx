@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BLOCK_SIZE as B } from '../../engine/constants'
+import { PhoneMenuKey } from '../../input/phone'
 import { probeLan } from '../../lan/client'
 import { BrickPatternDef, brickPatternFill } from '../pixel/BrickWall'
 import { OverlayFrame, useOverlayKeys } from '../pixel/Overlay'
@@ -174,12 +175,18 @@ export function TitleContent({
   // 多出联机一项时收紧行距，不压到下面的版权行
   const rowHeight = lan ? 0.8 * B : B
 
-  useMenuKeys((key) => {
-    const index = choices.indexOf(choice)
+  useMenuKeys((key, event) => {
+    // 手机只在本机模式间选择，不能从标题页误入联机大厅。
+    const menu = event instanceof PhoneMenuKey ? CHOICES.slice(0, 2) : choices
+    const index = menu.indexOf(choice)
+    if (index < 0) {
+      setChoice(menu[0])
+      return
+    }
     if (key === 'down') {
-      setChoice(choices[(index + 1) % choices.length])
+      setChoice(menu[(index + 1) % menu.length])
     } else if (key === 'up') {
-      setChoice(choices[(index - 1 + choices.length) % choices.length])
+      setChoice(menu[(index - 1 + menu.length) % menu.length])
     } else if (key === 'confirm') {
       onChoose(choice)
     }
